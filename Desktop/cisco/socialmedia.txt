@@ -1,0 +1,12 @@
+db.Social_Media.find({No_of_Posts: {$gt: 100}})
+
+
+db.Social_Media.find({}, {User_Name: 1, Friends_List: 1, _id: 0}).pretty()
+
+
+db.Social_Media.find({No_of_Friends: {$gt: 5}}, {User_Id: 1, Friends_List: 1, _id: 0}).pretty()
+
+
+db.Social_Media.find().sort({No_of_Posts: -1}).pretty()
+
+

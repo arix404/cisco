@@ -1,0 +1,19 @@
+db.createCollection("games")
+db.games.insertMany([
+  {name: "Chess", gametype: "Board", rating: 98},
+  {name: "Ludo", gametype: "Board", rating: 85},
+  {name: "Valorant", gametype: "FPS", rating: 92},
+  {name: "AmongUs", gametype: "Social", rating: 90},
+  {name: "COD", gametype: "FPS", rating: 86}
+])
+// All games
+db.games.find().pretty()
+// Top 3 games
+db.games.find().sort({rating:-1}).limit(3)
+// Add achievements
+db.games.updateOne({name: "Chess"}, {$set: {achievements: ["Game Master", "Speed Demon"]}})
+db.games.updateOne({name: "Valorant"}, {$set: {achievements: ["Game Master", "Speed Demon"]}})
+// Games with both achievements
+db.games.find({achievements: {$all: ["Game Master", "Speed Demon"]}})
+// Games with any achievements
+db.games.find({achievements: {$exists:true}})
