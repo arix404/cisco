@@ -1,0 +1,72 @@
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(100)
+);
+
+CREATE TABLE Locations (
+  location_id INT PRIMARY KEY,
+  street_address VARCHAR(255),
+  postal_code VARCHAR(20),
+  city VARCHAR(100),
+  state VARCHAR(100),
+  country_id VARCHAR(10)
+);
+
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(100),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(location_id)
+);
+
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(100),
+  Last_name VARCHAR(100),
+  hire_date DATE,
+  salary DECIMAL(10,2),
+  Job_title VARCHAR(50),
+  manager_id INT,
+  department_id INT,
+  FOREIGN KEY (manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (department_id) REFERENCES Departments(Department_id)
+);
+
+
+
+
+
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary > (
+  SELECT salary FROM Employee WHERE Last_name = 'Singh'
+);
+
+
+SELECT e.First_name, e.Last_name
+FROM Employee e
+JOIN Departments d ON e.department_id = d.Department_id
+JOIN Locations l ON d.Location_id = l.location_id
+WHERE e.manager_id IS NOT NULL
+  AND l.country_id = 'US';  -- Assuming 'US' indicates United States
+
+
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee);
+
+
+SELECT e.Employee_id, e.Last_name AS Employee_Last_Name,
+       e.manager_id, m.Manager_name
+FROM Employee e
+LEFT JOIN Manager m ON e.manager_id = m.Manager_id;
+
+
+
+SELECT First_name, Last_name, hire_date
+FROM Employee
+WHERE hire_date > (
+  SELECT hire_date FROM Employee WHERE Last_name = 'Jones'
+);

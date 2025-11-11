@@ -1,0 +1,68 @@
+CREATE TABLE Products (
+  Product_id NUMBER PRIMARY KEY,
+  Product_Name VARCHAR2(100),
+  Product_Type VARCHAR2(50),
+  Price NUMBER(10,2)
+);
+
+INSERT INTO Products VALUES (1, 'Shirt', 'Apparel', 1500);
+INSERT INTO Products VALUES (2, 'Jeans', 'Apparel', 2500);
+INSERT INTO Products VALUES (3, 'Laptop', 'Electronics', 55000);
+INSERT INTO Products VALUES (4, 'Jacket', 'Apparel', 6000);
+INSERT INTO Products VALUES (5, 'Smartphone', 'Electronics', 35000);
+COMMIT;
+
+
+
+DECLARE
+  v_min_price NUMBER := &min_price;
+  v_max_price NUMBER := &max_price;
+  
+  CURSOR apparel_cursor(p_min NUMBER, p_max NUMBER) IS
+    SELECT Product_id, Product_Name, Price
+    FROM Products
+    WHERE Product_Type = 'Apparel' AND Price BETWEEN p_min AND p_max;
+  
+  v_product apparel_cursor%ROWTYPE;
+BEGIN
+  OPEN apparel_cursor(v_min_price, v_max_price);
+  LOOP
+    FETCH apparel_cursor INTO v_product;
+    EXIT WHEN apparel_cursor%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE('ID: ' || v_product.Product_id || ', Name: ' || v_product.Product_Name || ', Price: ' || v_product.Price);
+  END LOOP;
+  CLOSE apparel_cursor;
+END;
+/
+
+
+
+DECLARE
+  CURSOR expensive_products IS
+    SELECT Product_id, Product_Name, Product_Type, Price
+    FROM Products
+    WHERE Price > 5000;
+  
+  v_product expensive_products%ROWTYPE;
+BEGIN
+  OPEN expensive_products;
+  LOOP
+    FETCH expensive_products INTO v_product;
+    EXIT WHEN expensive_products%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE('ID: ' || v_product.Product_id || ', Name: ' || v_product.Product_Name || ', Type: ' || v_product.Product_Type || ', Price: ' || v_product.Price);
+  END LOOP;
+  CLOSE expensive_products;
+END;
+/
+
+
+
+DECLARE
+  v_rows_updated NUMBER;
+BEGIN
+  UPDATE Products SET Price = Price + 1000;
+  v_rows_updated := SQL%ROWCOUNT;
+  DBMS_OUTPUT.PUT_LINE('Total rows updated: ' || v_rows_updated);
+  COMMIT;
+END;
+/

@@ -1,0 +1,76 @@
+CREATE TABLE Employee (
+  Emp_id NUMBER PRIMARY KEY,
+  Emp_Name VARCHAR2(100),
+  Salary NUMBER(10,2)
+);
+
+INSERT INTO Employee VALUES (101, 'Alice', 55000);
+INSERT INTO Employee VALUES (102, 'Bob', 45000);
+INSERT INTO Employee VALUES (103, 'Charlie', 60000);
+INSERT INTO Employee VALUES (104, 'David', 40000);
+COMMIT;
+
+
+
+DECLARE
+  CURSOR emp_cur IS
+    SELECT Emp_id, Emp_Name, Salary FROM Employee WHERE Salary > 50000;
+  
+  v_emp Employee%ROWTYPE;
+BEGIN
+  OPEN emp_cur;
+  LOOP
+    FETCH emp_cur INTO v_emp;
+    EXIT WHEN emp_cur%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE('Emp ID: ' || v_emp.Emp_id || ', Name: ' || v_emp.Emp_Name || ', Salary: ' || v_emp.Salary);
+  END LOOP;
+  CLOSE emp_cur;
+END;
+/
+
+
+
+
+DECLARE
+  v_total_rows NUMBER;
+BEGIN
+  UPDATE Employee SET Salary = Salary; -- Dummy update to activate implicit cursor
+  v_total_rows := SQL%ROWCOUNT;
+  DBMS_OUTPUT.PUT_LINE('Total rows in Employee table: ' || v_total_rows);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+
+
+DECLARE
+  v_total_rows NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_total_rows FROM Employee;
+  DBMS_OUTPUT.PUT_LINE('Total rows in Employee table: ' || v_total_rows);
+END;
+/
+
+
+DECLARE
+  v_emp_id NUMBER := &emp_id; -- Accept emp_id input
+  CURSOR salary_cur(p_emp_id NUMBER) IS
+    SELECT Salary FROM Employee WHERE Emp_id = p_emp_id;
+  
+  v_salary Employee.Salary%TYPE;
+BEGIN
+  OPEN salary_cur(v_emp_id);
+  FETCH salary_cur INTO v_salary;
+  IF salary_cur%FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Salary of employee with ID ' || v_emp_id || ' is ' || v_salary);
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Employee not found with ID: ' || v_emp_id);
+  END IF;
+  CLOSE salary_cur;
+END;
+/
+
+
+
+

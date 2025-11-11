@@ -1,0 +1,89 @@
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(100)
+);
+
+CREATE TABLE Locations (
+  Location_id INT PRIMARY KEY,
+  Street_address VARCHAR(255),
+  Postal_code VARCHAR(20),
+  City VARCHAR(100),
+  State VARCHAR(100),
+  Country_id VARCHAR(10)
+);
+
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(100),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(Location_id)
+);
+
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(100),
+  Last_name VARCHAR(100),
+  Hire_date DATE,
+  Salary DECIMAL(10,2),
+  Job_title VARCHAR(50),
+  Manager_id INT,
+  department_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (department_id) REFERENCES Departments(Department_id)
+);
+
+
+
+
+
+SELECT e.First_name, e.Last_name, e.Salary
+FROM Employee e
+JOIN Departments d ON e.department_id = d.Department_id
+WHERE e.Salary > (SELECT AVG(Salary) FROM Employee)
+  AND d.Department_name LIKE '%IT%';
+
+
+
+
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary = (SELECT MIN(Salary) FROM Employee);
+
+
+SELECT e.First_name, e.Last_name, e.Salary
+FROM Employee e
+JOIN (
+  SELECT department_id, MIN(Salary) AS min_salary
+  FROM Employee
+  GROUP BY department_id
+) dept_min ON e.department_id = dept_min.department_id
+           AND e.Salary = dept_min.min_salary;
+
+
+
+SELECT e.Employee_id, e.First_name, e.Last_name, e.Salary
+FROM Employee e
+JOIN (
+  SELECT department_id, AVG(Salary) AS avg_salary
+  FROM Employee
+  GROUP BY department_id
+) dept_avg ON e.department_id = dept_avg.department_id
+WHERE e.Salary > dept_avg.avg_salary;
+
+
+
+
+
+SELECT d.Department_name, m.Manager_name, l.City
+FROM Departments d
+JOIN Manager m ON d.Manager_id = m.Manager_id
+JOIN Locations l ON d.Location_id = l.Location_id;
+
+
+
+SELECT e.First_name, e.Last_name, e.Hire_date, e.Salary
+FROM Employee e
+WHERE e.Job_title LIKE '%Manager%'
+  AND DATEDIFF(CURDATE(), e.Hire_date) / 365.25 > 15;

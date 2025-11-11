@@ -1,0 +1,36 @@
+ALTER TABLE Customer
+MODIFY COLUMN Email_Address VARCHAR(20);
+
+
+ALTER TABLE Customer
+MODIFY COLUMN Email_Address VARCHAR(20) NOT NULL;
+
+
+SELECT COUNT(DISTINCT c.CustID) AS Total_Customers
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance > 50000;
+
+
+SELECT AVG(Balance) AS Avg_Saving_Balance
+FROM Account
+WHERE Account_type = 'Saving Account';
+
+
+SELECT *
+FROM Customer
+WHERE Cust_Address = 'Pune' OR Name LIKE 'A%';
+
+
+CREATE TABLE Saving_Account AS
+SELECT Account_no, BranchID, CustID, date_open, Balance
+FROM Account
+WHERE Account_type = 'Saving Account';
+
+
+
+SELECT c.*
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance >= 20000
+ORDER BY c.Age ASC;

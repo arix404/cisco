@@ -1,0 +1,71 @@
+CREATE TABLE Employee (
+  emp_id NUMBER PRIMARY KEY,
+  dept_id NUMBER,
+  emp_name VARCHAR2(100),
+  DoJ DATE,
+  salary NUMBER(10,2),
+  commission NUMBER(10,2),
+  job_title VARCHAR2(50)
+);
+
+
+
+CREATE TABLE Manager (
+  manager_id NUMBER PRIMARY KEY,
+  manager_name VARCHAR2(100)
+);
+
+CREATE TABLE Departments (
+  department_id NUMBER PRIMARY KEY,
+  department_name VARCHAR2(100),
+  manager_id NUMBER,
+  FOREIGN KEY (manager_id) REFERENCES Manager(manager_id)
+);
+
+
+CREATE OR REPLACE PROCEDURE Update_Commission IS
+  CURSOR cur_emp IS
+    SELECT emp_id, salary, DoJ FROM Employee;
+  
+  v_exp NUMBER;
+  v_comm NUMBER;
+BEGIN
+  FOR rec IN cur_emp LOOP
+    v_exp := FLOOR(MONTHS_BETWEEN(SYSDATE, rec.DoJ) / 12);
+    
+    IF rec.salary > 10000 THEN
+      v_comm := rec.salary * 0.004;      -- 0.4%
+    ELSIF rec.salary < 10000 AND v_exp > 10 THEN
+      v_comm := rec.salary * 0.0035;     -- 0.35%
+    ELSIF rec.salary < 3000 THEN
+      v_comm := rec.salary * 0.0025;     -- 0.25%
+    ELSE
+      v_comm := rec.salary * 0.0015;     -- 0.15%
+    END IF;
+    
+    -- Update commission
+    UPDATE Employee SET commission = v_comm WHERE emp_id = rec.emp_id;
+  END LOOP;
+  
+  COMMIT;
+  
+  DBMS_OUTPUT.PUT_LINE('Commission updated for all employees.');
+END;
+/
+
+
+
+CREATE OR REPLACE FUNCTION Get_Manager_Name(p_dept_id NUMBER) RETURN VARCHAR2 IS
+  v_manager_name VARCHAR2(100);
+BEGIN
+  SELECT m.manager_name INTO v_manager_name
+  FROM Departments d
+  JOIN Manager m ON d.manager_id = m.manager_id
+  WHERE d.department_id = p_dept_id;
+  
+  RETURN v_manager_name;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RETURN 'No manager found';
+END;
+/

@@ -1,0 +1,110 @@
+db.books.mapReduce(
+  function() {
+    emit(this.pages<250 ? "small":"big", 1);
+  },
+  function(key, vals) {
+    return Array.sum(vals);
+  },
+  {out:"book_size_count"}
+)
+
+---------------
+
+
+db.zip.mapReduce(
+  function() { emit(this.state, this.population); },
+  function(key, values) { return Array.sum(values); },
+  {out:"pop_per_state"}
+)
+
+
+--------------------
+
+var map1 = function() {
+  emit(this.Author_name, this.Title);
+};
+
+var reduce1 = function(key, values) {
+  return values;
+};
+
+db.books.mapReduce(map1, reduce1, { out: { inline: 1 } });
+
+
+
+var map2 = function() {
+  if (this.Borrowed_status === true) {
+    emit(this.Author_name, this.Title);
+  }
+};
+
+var reduce2 = function(key, values) {
+  return values;
+};
+
+db.books.mapReduce(map2, reduce2, { out: { inline: 1 } });
+
+
+
+var map3 = function() {
+  if (this.Price > 300) {
+    emit(this.Author_name, this.Title);
+  }
+};
+
+var reduce3 = function(key, values) {
+  return values;
+};
+
+db.books.mapReduce(map3, reduce3, { out: { inline: 1 } });
+----------------------
+
+
+var map_te = function() {
+  if (this.class === "TE")
+    emit(this.dept, this.aggregate_marks);
+};
+
+var reduce_te = function(key, values) {
+  return Array.sum(values);
+};
+
+db.students.mapReduce(map_te, reduce_te, { out: { inline: 1 } });
+
+
+
+var map_se = function() {
+  if (this.class === "SE")
+    emit(this.dept, this.aggregate_marks);
+};
+
+var reduce_se = function(key, values) {
+  return Array.max(values);
+};
+
+db.students.mapReduce(map_se, reduce_se, { out: { inline: 1 } });
+
+
+
+var map_be = function() {
+  if (this.class === "BE")
+    emit(this.dept, { sum: this.aggregate_marks, count: 1 });
+};
+
+var reduce_be = function(key, values) {
+  var result = { sum: 0, count: 0 };
+  values.forEach(function(value) {
+    result.sum += value.sum;
+    result.count += value.count;
+  });
+  return result;
+};
+
+var finalize_be = function(key, value) {
+  return value.sum / value.count;
+};
+
+db.students.mapReduce(map_be, reduce_be, {
+  out: { inline: 1 },
+  finalize: finalize_be
+});

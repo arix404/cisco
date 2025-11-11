@@ -1,0 +1,63 @@
+CREATE TABLE audit_trade (
+  action_type VARCHAR2(10), -- 'UPDATE' or 'DELETE'
+  client_id NUMBER,         -- Assuming clientmstr has client_id as primary key
+  old_name VARCHAR2(100),   -- Example old column for illustration
+  old_value VARCHAR2(100),  -- Other old data
+  action_date DATE DEFAULT SYSDATE
+);
+
+
+
+CREATE OR REPLACE TRIGGER trg_clientmstr_audit_row
+AFTER UPDATE OR DELETE ON clientmstr
+FOR EACH ROW
+BEGIN
+  INSERT INTO audit_trade(action_type, client_id, old_name, old_value)
+  VALUES (
+    CASE
+      WHEN UPDATING THEN 'UPDATE'
+      WHEN DELETING THEN 'DELETE'
+    END,
+    :OLD.client_id,
+    :OLD.name,
+    :OLD.value
+  );
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_clientmstr_audit_stmt
+AFTER UPDATE OR DELETE ON clientmstr
+DECLARE
+  PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+  IF UPDATING THEN
+    INSERT INTO audit_trade(action_type, client_id, old_name, old_value)
+    SELECT 'UPDATE', client_id, name, value FROM clientmstr WHERE ROWID IN (SELECT ROWID FROM clientmstr);
+  ELSIF DELETING THEN
+    INSERT INTO audit_trade(action_type, client_id, old_name, old_value)
+    SELECT 'DELETE', client_id, name, value FROM clientmstr WHERE ROWID IN (SELECT ROWID FROM clientmstr);
+  END IF;
+  COMMIT;
+END;
+/
+
+--------------------
+
+CREATE TABLE Tracking (
+  e_no NUMBER,
+  salary NUMBER,
+  action_date DATE DEFAULT SYSDATE
+);
+
+
+CREATE OR REPLACE TRIGGER trg_emp_salary_check
+BEFORE INSERT OR UPDATE ON emp
+FOR EACH ROW
+BEGIN
+  IF :NEW.salary < 50000 THEN
+    INSERT INTO Tracking(e_no, salary) VALUES (:NEW.e_no, :NEW.salary);
+    RAISE_APPLICATION_ERROR(-20001, 'Salary must be at least Rs. 50,000. Operation rejected.');
+  END IF;
+END;
+/

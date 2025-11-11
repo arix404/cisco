@@ -1,0 +1,55 @@
+DECLARE
+  avg_salary NUMBER;
+BEGIN
+  -- Find average salary
+  SELECT AVG(salary) INTO avg_salary FROM employees;
+
+  -- Update salary and log increment for employees below average
+  FOR emp_rec IN (SELECT e_no, salary FROM employees WHERE salary < avg_salary) LOOP
+    UPDATE employees SET salary = salary * 1.10 WHERE e_no = emp_rec.e_no;
+
+    INSERT INTO increment_salary (e_no, old_salary, new_salary, increment_date)
+    VALUES (emp_rec.e_no, emp_rec.salary, emp_rec.salary * 1.10, SYSDATE);
+  END LOOP;
+  COMMIT;
+END;
+/
+
+
+
+(explicit cursor v)
+
+
+DECLARE
+  CURSOR stud_cursor IS
+    SELECT roll, att FROM stud21 WHERE att < 75;
+
+BEGIN
+  FOR stud_rec IN stud_cursor LOOP
+    UPDATE stud21 SET status = 'D' WHERE roll = stud_rec.roll;
+
+    INSERT INTO D_Stud (roll_no, attendance, status, update_date) VALUES (
+      stud_rec.roll, stud_rec.att, 'D', SYSDATE
+    );
+  END LOOP;
+  COMMIT;
+END;
+/
+
+
+
+DECLARE
+  CURSOR dept_cursor IS
+    SELECT DISTINCT d_no FROM EMP;
+
+  v_avg_salary NUMBER;
+BEGIN
+  FOR dept_rec IN dept_cursor LOOP
+    SELECT AVG(salary) INTO v_avg_salary FROM EMP WHERE d_no = dept_rec.d_no;
+
+    INSERT INTO dept_salary (d_no, Avg_salary)
+    VALUES (dept_rec.d_no, v_avg_salary);
+  END LOOP;
+  COMMIT;
+END;
+/

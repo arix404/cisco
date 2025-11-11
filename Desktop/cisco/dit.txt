@@ -1,0 +1,70 @@
+db.Teachers.insertMany([
+  {Tname:"Praveen",dno:1,dname:"COMP",experience:5,salary:20000,date_of_joining:"2018-06-01"},
+  {Tname:"Rajesh",dno:2,dname:"IT",experience:7,salary:21000,date_of_joining:"2017-06-01"},
+  {Tname:"Asha",dno:3,dname:"E&TC",experience:4,salary:12000,date_of_joining:"2019-05-07"},
+  {Tname:"Neha",dno:1,dname:"COMP",experience:8,salary:25000,date_of_joining:"2014-02-10"}
+])
+db.Students.insertMany([
+  {Sname:"Ajay",roll_no:1,class:"SE"},
+  {Sname:"xyz",roll_no:2,class:"TE"},
+  {Sname:"Rita",roll_no:25,class:"BE"}
+])
+
+
+
+
+
+db.Teachers.find({dname:{$in:["COMP","IT","E&TC"]}}).pretty()
+
+
+db.Teachers.find({dname:{$in:["COMP","IT","E&TC"]},salary:{$gte:10000}}).pretty()
+
+db.Students.find({$or:[{roll_no:2},{Sname:"xyz"}]}).pretty()
+
+db.Teachers.updateOne(
+  {Tname: "Praveen"},
+  {$set: {experience: 10}},
+  {upsert: true}
+)
+
+
+db.Teachers.aggregate([
+  {$match: {dname: "COMP"}},
+  {$group: {_id: null, avgSalary: {$avg: "$salary"}}}
+])
+
+
+
+db.Teachers.aggregate([
+  {$match: {dname: "E&TC"}},
+  {$group: {_id: null, minSalary: {$min: "$salary"}, maxSalary: {$max: "$salary"}}}
+])
+
+
+// Average salary per department
+db.Teachers.aggregate([
+  {$group: {_id: "$dname", avgSalary: {$avg: "$salary"}}}
+])
+
+// Employee count per department
+db.Teachers.aggregate([
+  {$group: {_id: "$dname", count: {$sum: 1}}}
+])
+
+// Total salary per department, only if ≥ 50000
+db.Teachers.aggregate([
+  {$group: {_id: "$dname", totalSalary: {$sum: "$salary"}}},
+  {$match: {totalSalary: {$gte: 50000}}}
+])
+
+
+
+
+db.Teachers.createIndex({dname: 1, salary: -1})
+
+db.getCollectionNames().forEach(col => printjson(db[col].getIndexes()))
+
+
+
+
+db.games.find().sort({rating:-1}).limit(3) 

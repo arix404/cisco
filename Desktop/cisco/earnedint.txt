@@ -1,0 +1,73 @@
+CREATE TABLE Account (
+  Account_No NUMBER PRIMARY KEY,
+  Cust_Name VARCHAR2(100),
+  Balance NUMBER(12,2),
+  NoOfYears NUMBER
+);
+
+CREATE TABLE Earned_Interest (
+  Account_No NUMBER PRIMARY KEY,
+  Interest_Amt NUMBER(12,2)
+);
+
+
+INSERT INTO Account VALUES (101, 'Alice', 75000, 5);
+INSERT INTO Account VALUES (102, 'Bob', 45000, 3);
+INSERT INTO Account VALUES (103, 'Charlie', 80000, 7);
+COMMIT;
+
+
+CREATE OR REPLACE PROCEDURE Calculate_Interest (
+  p_Account_No IN NUMBER,
+  p_Interest_Rate IN NUMBER
+) IS
+  v_balance NUMBER;
+  v_years NUMBER;
+  v_interest_amt NUMBER;
+BEGIN
+  -- Get account details
+  SELECT Balance, NoOfYears INTO v_balance, v_years
+  FROM Account
+  WHERE Account_No = p_Account_No;
+
+  -- Calculate simple interest
+  v_interest_amt := (v_balance * p_Interest_Rate * v_years) / 100;
+
+  -- Insert or update in Earned_Interest table
+  MERGE INTO Earned_Interest ei
+  USING (SELECT p_Account_No AS Account_No, v_interest_amt AS Interest_Amt FROM dual) src
+  ON (ei.Account_No = src.Account_No)
+  WHEN MATCHED THEN
+    UPDATE SET Interest_Amt = src.Interest_Amt
+  WHEN NOT MATCHED THEN
+    INSERT (Account_No, Interest_Amt) VALUES (src.Account_No, src.Interest_Amt);
+
+  COMMIT;
+
+  -- Display all Earned_Interest details
+  FOR rec IN (SELECT * FROM Earned_Interest) LOOP
+    DBMS_OUTPUT.PUT_LINE('Account No: ' || rec.Account_No || ', Interest Amt: ' || rec.Interest_Amt);
+  END LOOP;
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Account number ' || p_Account_No || ' not found.');
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Error occurred: ' || SQLERRM);
+END;
+/
+
+
+
+
+
+
+CREATE OR REPLACE FUNCTION Get_Accounts_HighBalance
+RETURN SYS_REFCURSOR IS
+  ref_cursor SYS_REFCURSOR;
+BEGIN
+  OPEN ref_cursor FOR
+    SELECT * FROM Account WHERE Balance > 50000;
+  RETURN ref_cursor;
+END;
+/
